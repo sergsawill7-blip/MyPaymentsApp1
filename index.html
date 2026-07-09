@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Мои обязательные платежи</title>
+<style>
+  :root{
+    --accent: #6C5CE7;
+    --accent-dark: #5A4BD1;
+    --accent-soft: rgba(108,92,231,0.12);
+    --accent-light: color-mix(in srgb, var(--accent) 60%, #ffffff 40%);
+    --success: #34C759;
+    --success-soft: rgba(52,199,89,0.12);
+    --danger: #FF3B30;
+    --danger-soft: rgba(255,59,48,0.10);
+    --warning: #FF9F0A;
+    --warning-soft: rgba(255,159,10,0.12);
+
+    --bg: #9B9A9E;
+    --bg-elevated: #FFFFFF;
+    --card: #FFFFFF;
+    --card-hover: #FAFAFC;
+    --control-bg: #E7E7EC;
+    --control-bg-hover: #DCDCE2;
+    --control-border: rgba(0,0,0,0.10);
+    --text: #1D1D1F;
+    --text-secondary: #86868B;
+    --text-tertiary: #C7C7CC;
+    --border: rgba(0,0,0,0.06);
+    --border-strong: rgba(0,0,0,0.18);
+    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+    --shadow-lg: 0 20px 60px rgba(0,0,0,0.16);
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --radius-sm: 12px;
+
+    /* ---- volumetric (soft-UI) shadows ---- */
+    --raise-1: -5px -5px 12px rgba(255,255,255,0.85), 6px 6px 14px rgba(0,0,0,0.16), 10px 10px 26px rgba(0,0,0,0.10);
+    --raise-2: -8px -8px 18px rgba(255,255,255,0.9), 9px 9px 20px rgba(0,0,0,0.18), 16px 16px 36px rgba(0,0,0,0.12);
+    --press-in: inset 5px 5px 10px rgba(0,0,0,0.14), inset -5px -5px 10px rgba(255,255,255,0.8);
+    --press-in-soft: inset 3px 3px 7px rgba(0,0,0,0.12), inset -3px -3px 7px rgba(255,255,255,0.75);
+    --hl-top: rgba(255,255,255,0.55);
+    --hl-edge: rgba(255,255,255,0.18);
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"]{
+    --bg: #1A1A1B;
+    --bg-elevated: #1C1C1E;
+    --card: #1C1C1E;
+    --card-hover: #232325;
+    --text: #F5F5F7;
+    --text-secondary: #98989D;
+    --text-tertiary: #48484A;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.20);
+    --control-bg: #2C2C2E;
+    --control-bg-hover: #3A3A3C;
+    --control-border: rgba(255,255,255,0.10);
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.4);
+    --shadow-lg: 0 20px 60px rgba(0,0,0,0.6);
+
+    --raise-1: -5px -5px 12px rgba(255,255,255,0.045), 6px 6px 14px rgba(0,0,0,0.55), 10px 10px 26px rgba(0,0,0,0.35);
+    --raise-2: -8px -8px 18px rgba(255,255,255,0.05), 9px 9px 20px rgba(0,0,0,0.6), 16px 16px 36px rgba(0,0,0,0.4);
+    --press-in: inset 5px 5px 10px rgba(0,0,0,0.6), inset -5px -5px 10px rgba(255,255,255,0.035);
+    --press-in-soft: inset 3px 3px 7px rgba(0,0,0,0.55), inset -3px -3px 7px rgba(255,255,255,0.03);
+    --hl-top: rgba(255,255,255,0.08);
+    --hl-edge: rgba(0,0,0,0.5);
+    color-scheme: dark;
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background .35s ease, color .35s ease;
+    padding-bottom: 40px;
+  }
+
+  .app{ max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- Topbar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 22px 0 18px;
+    position: sticky; top:0; z-index: 40;
+    background: var(--bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-logo{
+    width:36px; height:36px; border-radius: 12px;
+    background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 4px 14px var(--accent-soft), 0 2px 3px rgba(0,0,0,0.2), inset 0 1px 1px rgba(255,255,255,0.5), inset 0 -6px 10px rgba(0,0,0,0.22);
+    flex-shrink:0;
+    position:relative;
+  }
+  .brand-logo svg{ width:20px; height:20px; }
+  .brand h1{ font-size: 19px; font-weight: 700; margin:0; letter-spacing: -0.01em; }
+  .brand span{ display:block; font-size:12px; color:var(--text-secondary); font-weight:500; margin-top:1px;}
+
+  .topbar-actions{ display:flex; align-items:center; gap:8px; position: relative; }
+  .icon-btn{
+    width:38px; height:38px; border-radius: 13px;
+    border:none; background: var(--card);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color: var(--text); transition: transform .15s ease, background .2s ease, box-shadow .15s ease;
+    box-shadow: var(--raise-1);
+  }
+  .icon-btn:hover{ background: var(--card-hover); }
+  .icon-btn:active{ transform: scale(0.94); box-shadow: var(--press-in); }
+  .icon-btn svg{ width:18px; height:18px; }
+
+  .color-panel{
+    position:absolute; top:46px; right:0; background: var(--bg-elevated);
+    border:none; border-radius: var(--radius-md);
+    padding:14px; box-shadow: var(--raise-2); width:236px; z-index:50;
+    animation: pop .18s ease;
+  }
+  .color-panel.hidden{ display:none; }
+  .color-panel-title{ font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:10px; text-transform:uppercase; letter-spacing:.04em;}
+  .swatches{ display:grid; grid-template-columns: repeat(6,1fr); gap:8px; margin-bottom:10px;}
+  .swatch{
+    width:100%; aspect-ratio:1; border-radius:50%; cursor:pointer; border:2px solid transparent;
+    transition: transform .15s ease; position:relative;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.5), inset 0 -3px 5px rgba(0,0,0,0.25);
+  }
+  .swatch:hover{ transform: scale(1.12); }
+  .swatch.active{ border-color: var(--text); }
+  .swatch.active::after{
+    content:''; position:absolute; inset:0; border-radius:50%;
+    box-shadow: 0 0 0 2px var(--bg-elevated) inset;
+  }
+  .custom-color-row{ display:flex; align-items:center; gap:8px; border-top:1px solid var(--border); padding-top:10px;}
+  .custom-color-row input[type="color"]{
+    width:28px; height:28px; border:none; border-radius:50%; overflow:hidden; padding:0; cursor:pointer; background:none;
+  }
+  .custom-color-row label{ font-size:13px; color:var(--text-secondary); }
+
+  /* ---------- Summary ---------- */
+  .summary-grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;
+    margin: 6px 0 22px;
+  }
+  .stat-card{
+    background: linear-gradient(155deg, var(--accent), var(--accent-dark));
+    border-radius: var(--radius-lg);
+    padding: 16px 14px; border:none;
+    box-shadow: 0 10px 22px var(--accent-soft), 0 3px 6px rgba(0,0,0,0.18), inset 0 1.5px 1px rgba(255,255,255,0.45), inset 0 -10px 16px rgba(0,0,0,0.20);
+    color:#fff; position:relative; overflow:hidden;
+  }
+  .stat-card::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:50%;
+    background: linear-gradient(rgba(255,255,255,0.22), rgba(255,255,255,0));
+    border-radius: var(--radius-lg) var(--radius-lg) 40% 40% / var(--radius-lg) var(--radius-lg) 100% 100%;
+    pointer-events:none;
+  }
+  .stat-card.main{
+    background: linear-gradient(155deg, var(--accent), var(--accent-dark));
+    color:#fff; border:none;
+  }
+  .stat-label{ font-size:12px; font-weight:600; color: rgba(255,255,255,0.8); margin-bottom:8px; letter-spacing:.01em;}
+  .stat-card.main .stat-label{ color: rgba(255,255,255,0.8); }
+  .stat-value{ font-size:20px; font-weight:750; letter-spacing:-0.02em; color:#fff; }
+  .stat-sub{ font-size:11px; color: rgba(255,255,255,0.65); margin-top:4px; }
+  .stat-card.main .stat-sub{ color: rgba(255,255,255,0.65); }
+
+  /* ---------- Controls ---------- */
+  .controls{ display:flex; flex-direction:column; gap:12px; margin-bottom: 18px; }
+  .search-row{ display:flex; gap:8px; }
+  .search-wrap{
+    flex:1; position:relative; display:flex; align-items:center;
+  }
+  .search-wrap svg{ position:absolute; left:14px; width:16px; height:16px; color: var(--text-tertiary); pointer-events:none;}
+  .search-wrap input{
+    width:100%; padding: 11px 14px 11px 38px; border-radius: var(--radius-sm);
+    border:none; background: var(--control-bg); color:var(--text);
+    font-size:14px; outline:none; transition: border-color .2s ease, box-shadow .2s ease;
+    box-shadow: var(--press-in-soft);
+  }
+  .search-wrap input:focus{ box-shadow: var(--press-in-soft), 0 0 0 4px var(--accent-soft); }
+  .search-wrap input::placeholder{ color: var(--text-tertiary); }
+
+  .add-btn{
+    display:flex; align-items:center; gap:6px; padding: 11px 16px;
+    background: linear-gradient(160deg, var(--accent-light, var(--accent)), var(--accent-dark)); color:#fff; border:none; border-radius: var(--radius-sm);
+    font-weight:600; font-size:14px; cursor:pointer; white-space:nowrap;
+    box-shadow: 0 6px 16px var(--accent-soft), 0 2px 4px rgba(0,0,0,0.18), inset 0 1px 1px rgba(255,255,255,0.45), inset 0 -6px 10px rgba(0,0,0,0.18);
+    transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+  }
+  .add-btn:hover{ filter: brightness(1.06); }
+  .add-btn:active{ transform: scale(0.96); box-shadow: inset 0 3px 6px rgba(0,0,0,0.3); }
+  .add-btn svg{ width:16px; height:16px; }
+
+  .filter-tabs{
+    display:flex; background: var(--control-bg); border:none;
+    border-radius: var(--radius-sm); padding:4px; gap:3px;
+    box-shadow: var(--press-in-soft);
+  }
+  .filter-tab{
+    flex:1; text-align:center; padding:8px 10px; border-radius:9px; cursor:pointer;
+    font-size:13px; font-weight:600; color: var(--text-secondary); transition: all .2s ease; border:none; background:none;
+  }
+  .filter-tab.active{
+    background: linear-gradient(160deg, var(--accent-light), var(--accent-dark)); color:#fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.22), inset 0 1px 1px rgba(255,255,255,0.45);
+  }
+
+  /* ---------- Payment cards ---------- */
+  .payments-list{ display:flex; flex-direction:column; gap:10px; }
+
+  .payment-card{
+    background: var(--card); border:none; border-radius: var(--radius-lg);
+    padding: 16px; box-shadow: var(--raise-1); display:flex; flex-direction:column; gap:12px;
+    animation: rise .35s ease both;
+    transition: transform .2s ease, box-shadow .2s ease;
+    -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none;
+  }
+  .payment-card:hover{ transform: translateY(-2px); box-shadow: var(--raise-2); }
+  .payment-top{ display:flex; align-items:flex-start; gap:12px; }
+  .cat-icon{
+    width:42px; height:42px; border-radius: 14px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    background: var(--accent-soft); color: var(--accent);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.5), inset 0 -3px 6px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.08);
+  }
+  .cat-icon svg{ width:20px; height:20px; }
+  .payment-info{ flex:1; min-width:0; }
+  .payment-name-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .payment-name{ font-size:15px; font-weight:650; letter-spacing:-0.01em; }
+  .badge-paid{
+    display:inline-flex; align-items:center; gap:3px; background: var(--success-soft); color: var(--success);
+    font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px;
+  }
+  .badge-paid svg{ width:10px; height:10px; }
+  .payment-meta{ font-size:12.5px; color: var(--text-secondary); margin-top:3px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;}
+  .dot{ width:3px; height:3px; border-radius:50%; background: var(--text-tertiary); }
+  .payment-amount{ font-size:17px; font-weight:750; letter-spacing:-0.02em; white-space:nowrap; }
+  .payment-amount.paid{ color: var(--success); }
+
+  .payment-actions{ display:flex; gap:8px; }
+  .pill-btn{
+    flex:1; padding:9px 10px; border-radius: 12px; border:none;
+    background: var(--control-bg); color:var(--text); font-size:13px; font-weight:600; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px; transition: all .18s ease;
+    box-shadow: var(--raise-1);
+  }
+  .pill-btn svg{ width:14px; height:14px;}
+  .pill-btn:active{ transform: scale(0.95); box-shadow: var(--press-in-soft); }
+  .pill-btn.pay{
+    background: linear-gradient(160deg, color-mix(in srgb, var(--success) 60%, #fff 40%), var(--success)); color:#fff; border-color:transparent;
+    box-shadow: 0 4px 10px var(--success-soft), inset 0 1px 1px rgba(255,255,255,0.5), inset 0 -5px 8px rgba(0,0,0,0.15);
+  }
+  .pill-btn.pay:hover{ filter: brightness(1.05); }
+  .pill-btn.undo{ background: var(--control-bg); color: var(--text-secondary); }
+  .pill-btn.undo:hover{ background: var(--control-bg-hover); }
+  .icon-only{
+    width:36px; height:36px; flex:none; border-radius:12px; border:none;
+    background: var(--control-bg); display:flex; align-items:center; justify-content:center; cursor:pointer;
+    color: var(--text-secondary); transition: all .18s ease;
+    box-shadow: var(--raise-1);
+  }
+  .icon-only:hover{ color: var(--text); background: var(--control-bg-hover); }
+  .icon-only:active{ box-shadow: var(--press-in-soft); transform: scale(0.94); }
+  .icon-only.danger:hover{ color: var(--danger); background: var(--danger-soft); }
+  .icon-only svg{ width:15px; height:15px; }
+
+  /* ---------- Drag to reorder ---------- */
+  .payment-card.dragging{
+    position:fixed; z-index:1000; margin:0;
+    box-shadow: var(--shadow-lg); opacity:0.97;
+    transform: scale(1.03); transition: none !important;
+    pointer-events:none;
+  }
+  .payment-placeholder{
+    border:2px dashed var(--control-border);
+    border-radius: var(--radius-lg);
+    background: var(--control-bg);
+    opacity:0.6;
+  }
+  body.dragging-active{ overflow:hidden; touch-action:none; }
+
+  /* ---------- Empty state ---------- */
+  .empty-state{
+    text-align:center; padding: 60px 20px; color: var(--text-secondary);
+  }
+  .empty-state .empty-icon{
+    width:64px; height:64px; margin:0 auto 16px; border-radius:20px; background: var(--card);
+    border:none; box-shadow: var(--raise-1); display:flex; align-items:center; justify-content:center; color: var(--text-tertiary);
+  }
+  .empty-state .empty-icon svg{ width:28px; height:28px; }
+  .empty-state h3{ font-size:16px; margin:0 0 6px; color: var(--text); font-weight:650; }
+  .empty-state p{ font-size:13.5px; margin:0; }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background: rgba(0,0,0,0.45);
+    display:flex; align-items:flex-end; justify-content:center; z-index:100;
+    backdrop-filter: blur(4px); animation: fadeIn .2s ease;
+  }
+  .modal-overlay.hidden{ display:none; }
+  .modal{
+    background: var(--bg-elevated); width:100%; max-width:480px; border-radius: 26px 26px 0 0;
+    padding: 22px 22px calc(22px + env(safe-area-inset-bottom));
+    max-height: 88vh; overflow-y:auto; animation: slideUp .28s cubic-bezier(.32,.72,0,1);
+    box-shadow: var(--raise-2);
+  }
+  @media (min-width: 620px){
+    .modal-overlay{ align-items:center; }
+    .modal{ border-radius: var(--radius-lg); animation: pop .22s ease; }
+  }
+  .modal-handle{ width:36px; height:4px; background: var(--text-tertiary); border-radius:4px; margin: 0 auto 16px; opacity:.5;}
+  @media (min-width:620px){ .modal-handle{ display:none; } }
+  .modal-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .modal-header h2{ font-size:18px; margin:0; font-weight:700; letter-spacing:-0.01em;}
+
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:12.5px; font-weight:600; color: var(--text-secondary); margin-bottom:6px; }
+  .field input, .field select{
+    width:100%; padding: 12px 14px; border-radius: var(--radius-sm); border:none;
+    background: var(--control-bg); color:var(--text); font-size:15px; outline:none; font-family:inherit;
+    transition: border-color .2s ease, box-shadow .2s ease;
+    box-shadow: var(--press-in-soft);
+  }
+  .field input:focus, .field select:focus{ box-shadow: var(--press-in-soft), 0 0 0 4px var(--accent-soft); }
+  .field-row{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+
+  .seg-control{ display:flex; background: var(--control-bg); border:none; border-radius: var(--radius-sm); padding:4px; gap:3px; box-shadow: var(--press-in-soft);}
+  .seg-control.wrap{ flex-wrap: wrap; }
+  .seg-control.wrap .seg-option{ flex: 1 1 calc(50% - 3px); }
+  .seg-option{ flex:1; text-align:center; padding:10px 6px; border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; color:var(--text-secondary); transition: all .2s ease; white-space:nowrap; }
+  .seg-option.active{
+    background: linear-gradient(160deg, var(--accent-light), var(--accent-dark)); color:#fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.22), inset 0 1px 1px rgba(255,255,255,0.45);
+  }
+
+  .cat-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; }
+  .cat-option{
+    position:relative;
+    display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 4px;
+    border-radius: var(--radius-sm); border:1px solid transparent; cursor:pointer; background: var(--card);
+    transition: all .18s ease;
+    box-shadow: var(--raise-1);
+  }
+  .cat-option svg{ width:18px; height:18px; color: var(--text-secondary); }
+  .cat-option span{ font-size:11px; font-weight:600; color:var(--text-secondary); text-align:center; }
+  .cat-option.active{ background: var(--accent-soft); border-color: var(--accent); box-shadow: var(--press-in-soft); }
+  .cat-option.active svg, .cat-option.active span{ color: var(--accent); }
+  .cat-option.add-new{ border-style:dashed; border-color: var(--accent); background: transparent; box-shadow:none; }
+  .cat-option.add-new svg, .cat-option.add-new span{ color: var(--accent); }
+  .cat-option.removable:not(.active){ border-color: var(--border-strong); }
+  .cat-remove{
+    position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%;
+    background: var(--danger); color:#fff; display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25); z-index:2;
+  }
+  .cat-remove svg{ width:11px; height:11px; color:#fff; }
+  .modal-overlay-top{ z-index:150; }
+  .cat-picker-grid{ max-height:56vh; overflow-y:auto; padding-right:2px; margin-top:2px; }
+
+  .modal-footer{ display:flex; gap:10px; margin-top: 20px; }
+  .btn-secondary, .btn-primary{
+    flex:1; padding: 13px; border-radius: var(--radius-sm); font-size:15px; font-weight:650; cursor:pointer; border:none;
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .btn-secondary{ background: var(--card); color: var(--text); border:none; box-shadow: var(--raise-1); }
+  .btn-secondary:hover{ background: var(--card-hover); }
+  .btn-primary{
+    background: linear-gradient(160deg, var(--accent-light), var(--accent-dark)); color:#fff;
+    box-shadow: 0 8px 20px var(--accent-soft), inset 0 1px 1px rgba(255,255,255,0.45), inset 0 -6px 10px rgba(0,0,0,0.18);
+  }
+  .btn-primary:hover{ filter: brightness(1.05); }
+  .btn-primary:active{ transform: scale(0.97); box-shadow: inset 0 3px 6px rgba(0,0,0,0.3); }
+  .btn-secondary:active{ transform: scale(0.97); box-shadow: var(--press-in-soft); }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform: translateX(-50%);
+    background: var(--text); color: var(--bg); padding: 12px 20px; border-radius: 14px;
+    font-size:13.5px; font-weight:600; box-shadow: var(--raise-2); z-index:200;
+    display:flex; align-items:center; gap:8px; animation: toastIn .25s cubic-bezier(.32,.72,0,1);
+  }
+  .toast.hidden{ display:none; }
+  .toast svg{ width:15px; height:15px; }
+
+  .fab{
+    position:fixed; bottom:26px; right: max(20px, calc((100% - 720px)/2 + 20px));
+    width:56px; height:56px; border-radius:50%;
+    background: linear-gradient(160deg, var(--accent-light), var(--accent-dark)); color:#fff; border:none;
+    box-shadow: 0 10px 28px var(--accent-soft), 0 3px 6px rgba(0,0,0,0.25), inset 0 1.5px 1px rgba(255,255,255,0.5), inset 0 -10px 14px rgba(0,0,0,0.22);
+    cursor:pointer; display:none;
+    align-items:center; justify-content:center; z-index:60; transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .fab svg{ width:24px; height:24px; }
+  .fab:active{ transform: scale(0.9); box-shadow: inset 0 4px 8px rgba(0,0,0,0.35); }
+  @media (max-width: 560px){
+    .fab{ display:flex; }
+    .controls .add-btn{ display:none; }
+    .summary-grid{ grid-template-columns: 1fr 1fr; }
+    .stat-card.main{ grid-column: 1 / -1; }
+    body{ padding-bottom: 116px; }
+    .payments-list{ padding-bottom: 8px; }
+  }
+
+  @keyframes rise{ from{ opacity:0; transform: translateY(8px);} to{ opacity:1; transform:translateY(0);} }
+  @keyframes pop{ from{ opacity:0; transform: scale(0.94);} to{ opacity:1; transform:scale(1);} }
+  @keyframes fadeIn{ from{ opacity:0;} to{ opacity:1;} }
+  @keyframes slideUp{ from{ opacity:0; transform: translateY(40px);} to{ opacity:1; transform:translateY(0);} }
+  @keyframes toastIn{ from{ opacity:0; transform: translate(-50%, 10px);} to{ opacity:1; transform:translate(-50%,0);} }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  ::selection{ background: var(--accent-soft); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+      </div>
+      <div>
+        <h1>Мои платежи</h1>
+        <span id="monthLabel">—</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeToggle" title="Сменить тему"></button>
+      <button class="icon-btn" id="colorToggle" title="Цвет темы">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.4-4-8-10-8z"/></svg>
+      </button>
+      <div class="color-panel hidden" id="colorPanel">
+        <div class="color-panel-title">Цвет приложения</div>
+        <div class="swatches" id="swatches"></div>
+        <div class="custom-color-row">
+          <input type="color" id="customColor" value="#6C5CE7">
+          <label>Свой цвет</label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="summary-grid">
+      <div class="stat-card main">
+        <div class="stat-label">К оплате в этом месяце</div>
+        <div class="stat-value" id="statTotal">0 ₽</div>
+        <div class="stat-sub" id="statTotalSub">0 платежей</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Оплачено</div>
+        <div class="stat-value" id="statPaid">0 ₽</div>
+        <div class="stat-sub" id="statPaidSub">0 платежей</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Осталось</div>
+        <div class="stat-value" id="statLeft">0 ₽</div>
+        <div class="stat-sub" id="statLeftSub">0 платежей</div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" placeholder="Найти платёж...">
+        </div>
+        <button class="add-btn" id="addBtnTop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Добавить
+        </button>
+      </div>
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-tab active" data-filter="all">Все</button>
+        <button class="filter-tab" data-filter="paid">Оплаченные</button>
+        <button class="filter-tab" data-filter="pending">Ожидают</button>
+      </div>
+    </section>
+
+    <section class="payments-list" id="paymentsList"></section>
+
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+      </div>
+      <h3 id="emptyTitle">Пока нет платежей</h3>
+      <p id="emptyText">Добавьте первый обязательный платёж, чтобы начать отслеживание</p>
+    </div>
+  </main>
+</div>
+
+<button class="fab" id="fabAdd">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<!-- Modal -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2 id="modalTitle">Новый платёж</h2>
+      <button class="icon-only" id="modalClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+
+    <div class="field">
+      <label>Название</label>
+      <input type="text" id="fieldName" placeholder="Например, Интернет" maxlength="40">
+    </div>
+
+    <div class="field">
+      <label>Категория</label>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Сумма, ₽</label>
+        <input type="number" id="fieldAmount" placeholder="0" min="0" step="0.01" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Дата оплаты</label>
+        <input type="date" id="fieldDate">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Периодичность</label>
+      <div class="seg-control wrap" id="freqControl">
+        <div class="seg-option" data-freq="weekly">Еженедельно</div>
+        <div class="seg-option" data-freq="biweekly">Каждые 2 недели</div>
+        <div class="seg-option active" data-freq="monthly">Ежемесячно</div>
+        <div class="seg-option" data-freq="yearly">Ежегодно</div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" id="cancelBtn">Отмена</button>
+      <button class="btn-primary" id="saveBtn">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Category picker modal (full list) -->
+<div class="modal-overlay modal-overlay-top hidden" id="catPickerOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2>Все категории</h2>
+      <button class="icon-only" id="catPickerClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="cat-grid cat-picker-grid" id="catPickerGrid"></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Data ---------------- */
+  var STORAGE_KEY = "obязательные_платежи_v1";
+  var MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  var MONTHS_NOM = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+
+  var ACCENT_PRESETS = [
+    "#6C5CE7","#8C7BC4","#7FA8D9","#6FAFA0","#8FB88F","#C9A66B",
+    "#D9A47C","#C98A8A","#B48CC9","#A8B4C2","#C9B8A0","#D6C4AE",
+    "#9C8F80","#6B7280","#9CA3AF","#4A5568","#5C4B8A","#3D5A80",
+    "#5A6B57","#7A5548"
+  ];
+
+  var CATEGORIES = [
+    { id:"rent", label:"Аренда", icon: iconHome },
+    { id:"utilities", label:"Коммунальные", icon: iconBolt },
+    { id:"internet", label:"Интернет", icon: iconWifi },
+    { id:"phone", label:"Телефон", icon: iconPhone },
+    { id:"subscription", label:"Подписки", icon: iconRepeat },
+    { id:"transport", label:"Транспорт", icon: iconCar },
+    { id:"insurance", label:"Страхование", icon: iconShield },
+    { id:"credit", label:"Кредит", icon: iconCard },
+    { id:"beauty", label:"Красота", icon: iconSparkle },
+    { id:"membership", label:"Абонемент", icon: iconTicket },
+    { id:"kids", label:"Дети", icon: iconChild },
+    { id:"school", label:"Школа", icon: iconGraduate },
+    { id:"kindergarten", label:"Детский сад", icon: iconBlocks },
+    { id:"pets", label:"Животные", icon: iconPaw },
+    { id:"hobby", label:"Хобби", icon: iconPalette },
+    { id:"other", label:"Другое", icon: iconTag }
+  ];
+
+  var DEFAULT_VISIBLE_CATEGORIES = ["rent","utilities","internet","phone","subscription","transport","insurance","credit","beauty","other"];
+
+  function defaultState(){
+    return {
+      theme: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? "dark" : "light",
+      accent: "#6C5CE7",
+      payments: [],
+      visibleCategories: DEFAULT_VISIBLE_CATEGORIES.slice()
+    };
+  }
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if(!parsed.payments) parsed.payments = [];
+      if(!parsed.accent) parsed.accent = "#6C5CE7";
+      if(!parsed.theme) parsed.theme = "light";
+      if(!parsed.visibleCategories || !parsed.visibleCategories.length) parsed.visibleCategories = DEFAULT_VISIBLE_CATEGORIES.slice();
+      return parsed;
+    }catch(e){
+      return defaultState();
+    }
+  }
+
+  function saveState(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  var state = loadState();
+  var currentFilter = "all";
+  var currentSearch = "";
+  var editingId = null;
+  var selectedCategory = "other";
+  var selectedFreq = "monthly";
+
+  /* ---------------- Icons (inline SVG strings) ---------------- */
+  function svg(path){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'; }
+  function iconHome(){ return svg('<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>'); }
+  function iconBolt(){ return svg('<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/>'); }
+  function iconWifi(){ return svg('<path d="M5 13a10 10 0 0 1 14 0"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="20" r="1"/>'); }
+  function iconPhone(){ return svg('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.7a2 2 0 0 1-.5 2.1L8 9.7a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7A2 2 0 0 1 22 16.9Z"/>'); }
+  function iconRepeat(){ return svg('<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>'); }
+  function iconCar(){ return svg('<path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>'); }
+  function iconShield(){ return svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>'); }
+  function iconCard(){ return svg('<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/>'); }
+  function iconTag(){ return svg('<path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.42 0l8.58-8.58a1 1 0 0 0 0-1.42Z"/><circle cx="7" cy="7" r="1"/>'); }
+  function iconSparkle(){ return svg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.2"/>'); }
+  function iconCheck(){ return svg('<path d="M20 6 9 17l-5-5"/>'); }
+  function iconUndo(){ return svg('<path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-6.7L3 9"/>'); }
+  function iconEdit(){ return svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'); }
+  function iconTrash(){ return svg('<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>'); }
+  function iconSun(){ return svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'); }
+  function iconMoon(){ return svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'); }
+  function iconTicket(){ return svg('<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 1 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 1 0 0-4Z"/><path d="M9 6.5v2M9 11v2M9 15.5v2"/>'); }
+  function iconChild(){ return svg('<circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>'); }
+  function iconGraduate(){ return svg('<path d="m2 9 10-5 10 5-10 5Z"/><path d="M6 11.5v4.5c0 1.66 2.686 3 6 3s6-1.34 6-3v-4.5"/><path d="M22 9v6"/>'); }
+  function iconBlocks(){ return svg('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="8.5" y="14" width="7" height="7" rx="1.5"/>'); }
+  function iconPaw(){ return svg('<circle cx="12" cy="16.5" r="4"/><circle cx="5.2" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="5" r="2"/><circle cx="18.8" cy="9" r="2"/>'); }
+  function iconPalette(){ return svg('<path d="M12 2a10 10 0 1 0 8.66 15 2.2 2.2 0 0 0-1-4.1A2 2 0 0 1 21 11a9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="12" cy="7" r="1.2"/><circle cx="16.5" cy="10.5" r="1.2"/><circle cx="9.5" cy="15.5" r="1.2"/>'); }
+  function iconPlus(){ return svg('<path d="M12 5v14M5 12h14"/>'); }
+
+  /* ---------------- Helpers ---------------- */
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+  function fmtMoney(n){
+    n = Math.round(n*100)/100;
+    return n.toLocaleString('ru-RU', {maximumFractionDigits:2}) + " ₽";
+  }
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+  function pad(n){ return n<10 ? "0"+n : ""+n; }
+  function catInfo(id){
+    for(var i=0;i<CATEGORIES.length;i++){ if(CATEGORIES[i].id===id) return CATEGORIES[i]; }
+    return CATEGORIES[CATEGORIES.length-1];
+  }
+  function isDateBasedFreq(freq){
+    return freq === "weekly" || freq === "biweekly";
+  }
+  function freqStepDays(freq){
+    if(freq === "weekly") return 7;
+    if(freq === "biweekly") return 14;
+    return 0;
+  }
+  function currentPeriodKey(freq){
+    // Weekly / biweekly payments don't reset on a calendar boundary: their
+    // "paid" mark stays until the due date itself is advanced (on payment)
+    // or the user undoes it, so we use a fixed sentinel key for them.
+    if(isDateBasedFreq(freq)) return "recurring-paid";
+    var now = new Date();
+    if(freq === "yearly") return String(now.getFullYear());
+    return now.getFullYear()+"-"+(now.getMonth()+1);
+  }
+  function isPaidNow(p){
+    return p.paidPeriod === currentPeriodKey(p.frequency);
+  }
+  function advanceDueDate(p){
+    var days = freqStepDays(p.frequency);
+    if(!days) return;
+    var d = new Date(p.dueDate+"T00:00:00");
+    d.setDate(d.getDate()+days);
+    p.dueDate = d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+  function dueDateLabel(p){
+    var d = new Date(p.dueDate+"T00:00:00");
+    if(isNaN(d.getTime())) return "";
+    var dateStr = d.getDate()+" "+MONTHS[d.getMonth()];
+    if(p.frequency === "yearly") return dateStr;
+    if(p.frequency === "weekly") return "След. платёж "+dateStr+" (еженедельно)";
+    if(p.frequency === "biweekly") return "След. платёж "+dateStr+" (раз в 2 недели)";
+    return dateStr+" (ежемесячно)";
+  }
+  function isRelevantThisMonth(p){
+    if(p.frequency === "monthly" || isDateBasedFreq(p.frequency)) return true;
+    var d = new Date(p.dueDate+"T00:00:00");
+    var now = new Date();
+    return d.getMonth() === now.getMonth();
+  }
+
+  /* ---------------- Theme & accent ---------------- */
+  function applyTheme(){
+    document.documentElement.setAttribute("data-theme", state.theme);
+    var btn = document.getElementById("themeToggle");
+    btn.innerHTML = state.theme === "dark" ? iconSun() : iconMoon();
+  }
+  function hexToRgb(hex){
+    hex = hex.replace('#','');
+    if(hex.length===3){ hex = hex.split('').map(function(c){return c+c;}).join(''); }
+    var num = parseInt(hex,16);
+    return { r:(num>>16)&255, g:(num>>8)&255, b:num&255 };
+  }
+  function shade(hex, percent){
+    var c = hexToRgb(hex);
+    var f = percent < 0 ? 0 : 255;
+    var p = Math.abs(percent);
+    var r = Math.round((f - c.r)*p) + c.r;
+    var g = Math.round((f - c.g)*p) + c.g;
+    var b = Math.round((f - c.b)*p) + c.b;
+    return "#"+[r,g,b].map(function(v){ return pad2(v.toString(16)); }).join('');
+  }
+  function pad2(s){ return s.length<2 ? "0"+s : s; }
+  function applyAccent(){
+    var root = document.documentElement;
+    root.style.setProperty('--accent', state.accent);
+    root.style.setProperty('--accent-dark', shade(state.accent, -0.18));
+    var c = hexToRgb(state.accent);
+    root.style.setProperty('--accent-soft', 'rgba('+c.r+','+c.g+','+c.b+',0.12)');
+    document.getElementById('customColor').value = state.accent;
+    renderSwatches();
+  }
+  function renderSwatches(){
+    var wrap = document.getElementById('swatches');
+    wrap.innerHTML = "";
+    ACCENT_PRESETS.forEach(function(color){
+      var el = document.createElement('div');
+      el.className = 'swatch' + (color.toLowerCase() === state.accent.toLowerCase() ? ' active' : '');
+      el.style.background = color;
+      el.title = color;
+      el.addEventListener('click', function(){
+        state.accent = color;
+        saveState();
+        applyAccent();
+      });
+      wrap.appendChild(el);
+    });
+  }
+
+  document.getElementById('themeToggle').addEventListener('click', function(){
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    saveState();
+    applyTheme();
+  });
+  document.getElementById('colorToggle').addEventListener('click', function(e){
+    e.stopPropagation();
+    document.getElementById('colorPanel').classList.toggle('hidden');
+  });
+  document.addEventListener('click', function(e){
+    var panel = document.getElementById('colorPanel');
+    if(!panel.contains(e.target) && e.target.id !== 'colorToggle'){
+      panel.classList.add('hidden');
+    }
+  });
+  document.getElementById('customColor').addEventListener('input', function(e){
+    state.accent = e.target.value;
+    saveState();
+    applyAccent();
+  });
+
+  /* ---------------- Rendering ---------------- */
+  function monthLabel(){
+    var now = new Date();
+    document.getElementById('monthLabel').textContent = MONTHS_NOM[now.getMonth()] + " " + now.getFullYear();
+  }
+
+  function computeStats(){
+    var totalDue = 0, totalPaid = 0, dueCount = 0, paidCount = 0;
+    state.payments.forEach(function(p){
+      if(!isRelevantThisMonth(p)) return;
+      dueCount++;
+      totalDue += p.amount;
+      if(isPaidNow(p)){ totalPaid += p.amount; paidCount++; }
+    });
+    document.getElementById('statTotal').textContent = fmtMoney(totalDue);
+    document.getElementById('statTotalSub').textContent = dueCount + (dueCount===1?" платёж":" платежей");
+    document.getElementById('statPaid').textContent = fmtMoney(totalPaid);
+    document.getElementById('statPaidSub').textContent = paidCount + (paidCount===1?" платёж":" платежей");
+    document.getElementById('statLeft').textContent = fmtMoney(Math.max(totalDue-totalPaid,0));
+    document.getElementById('statLeftSub').textContent = Math.max(dueCount-paidCount,0) + " осталось";
+  }
+
+  function filteredPayments(){
+    return state.payments.filter(function(p){
+      if(currentSearch){
+        var q = currentSearch.toLowerCase();
+        if(p.name.toLowerCase().indexOf(q) === -1 && catInfo(p.category).label.toLowerCase().indexOf(q) === -1) return false;
+      }
+      if(currentFilter === "paid") return isPaidNow(p);
+      if(currentFilter === "pending") return !isPaidNow(p);
+      return true;
+    });
+  }
+
+  function renderList(){
+    var list = document.getElementById('paymentsList');
+    var items = filteredPayments();
+    list.innerHTML = "";
+
+    if(state.payments.length === 0){
+      document.getElementById('emptyTitle').textContent = "Пока нет платежей";
+      document.getElementById('emptyText').textContent = "Добавьте первый обязательный платёж, чтобы начать отслеживание";
+      document.getElementById('emptyState').style.display = "block";
+      return;
+    }
+    if(items.length === 0){
+      document.getElementById('emptyTitle').textContent = "Ничего не найдено";
+      document.getElementById('emptyText').textContent = "Попробуйте изменить фильтр или запрос поиска";
+      document.getElementById('emptyState').style.display = "block";
+      return;
+    }
+    document.getElementById('emptyState').style.display = "none";
+
+    items.forEach(function(p, idx){
+      list.appendChild(buildCard(p, idx));
+    });
+  }
+
+  function buildCard(p, idx){
+    var cat = catInfo(p.category);
+    var paid = isPaidNow(p);
+
+    var card = document.createElement('div');
+    card.className = 'payment-card';
+    card.dataset.id = p.id;
+    card.style.animationDelay = (idx*0.03)+'s';
+
+    var top = document.createElement('div');
+    top.className = 'payment-top';
+
+    var iconWrap = document.createElement('div');
+    iconWrap.className = 'cat-icon';
+    iconWrap.innerHTML = cat.icon();
+    top.appendChild(iconWrap);
+
+    var info = document.createElement('div');
+    info.className = 'payment-info';
+
+    var nameRow = document.createElement('div');
+    nameRow.className = 'payment-name-row';
+    var nameEl = document.createElement('span');
+    nameEl.className = 'payment-name';
+    nameEl.textContent = p.name;
+    nameRow.appendChild(nameEl);
+    if(paid){
+      var badge = document.createElement('span');
+      badge.className = 'badge-paid';
+      badge.innerHTML = iconCheck() + '<span>Оплачено</span>';
+      nameRow.appendChild(badge);
+    }
+    info.appendChild(nameRow);
+
+    var meta = document.createElement('div');
+    meta.className = 'payment-meta';
+    var metaHTML = '<span>'+cat.label+'</span><span class="dot"></span><span>'+dueDateLabel(p)+'</span>';
+    if(paid && p.paidDate){
+      var pd = new Date(p.paidDate+"T00:00:00");
+      metaHTML += '<span class="dot"></span><span>Оплачен '+pd.getDate()+' '+MONTHS[pd.getMonth()]+'</span>';
+    }
+    meta.innerHTML = metaHTML;
+    info.appendChild(meta);
+    top.appendChild(info);
+
+    var amount = document.createElement('div');
+    amount.className = 'payment-amount' + (paid ? ' paid' : '');
+    amount.textContent = fmtMoney(p.amount);
+    top.appendChild(amount);
+
+    card.appendChild(top);
+
+    var actions = document.createElement('div');
+    actions.className = 'payment-actions';
+
+    var payBtn = document.createElement('button');
+    payBtn.className = 'pill-btn ' + (paid ? 'undo' : 'pay');
+    payBtn.innerHTML = paid ? (iconUndo() + '<span>Отменить</span>') : (iconCheck() + '<span>Оплачено</span>');
+    payBtn.addEventListener('click', function(){ togglePaid(p.id); });
+    actions.appendChild(payBtn);
+
+    var editBtn = document.createElement('button');
+    editBtn.className = 'icon-only';
+    editBtn.innerHTML = iconEdit();
+    editBtn.title = "Редактировать";
+    editBtn.addEventListener('click', function(){ openEdit(p.id); });
+    actions.appendChild(editBtn);
+
+    var delBtn = document.createElement('button');
+    delBtn.className = 'icon-only danger';
+    delBtn.innerHTML = iconTrash();
+    delBtn.title = "Удалить";
+    delBtn.addEventListener('click', function(){ deletePayment(p.id); });
+    actions.appendChild(delBtn);
+
+    card.appendChild(actions);
+    attachReorder(card);
+    return card;
+  }
+
+  /* ---------------- Drag to reorder (long-press) ---------------- */
+  var LONG_PRESS_MS = 1000;
+  var MOVE_CANCEL_PX = 10;
+  var dragCtx = null;
+
+  function attachReorder(card){
+    var pressTimer = null;
+    var startX = 0, startY = 0;
+
+    function cancelPress(){
+      if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+    }
+
+    card.addEventListener('pointerdown', function(e){
+      if(e.target.closest('.payment-actions')) return;
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      startX = e.clientX; startY = e.clientY;
+      cancelPress();
+      pressTimer = setTimeout(function(){
+        pressTimer = null;
+        startDrag(card, e);
+      }, LONG_PRESS_MS);
+    }, {passive:true});
+
+    card.addEventListener('pointermove', function(e){
+      if(pressTimer){
+        var dx = Math.abs(e.clientX - startX), dy = Math.abs(e.clientY - startY);
+        if(dx > MOVE_CANCEL_PX || dy > MOVE_CANCEL_PX) cancelPress();
+      }
+    });
+
+    card.addEventListener('pointerup', cancelPress);
+    card.addEventListener('pointercancel', cancelPress);
+    card.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  }
+
+  function startDrag(card, e){
+    var list = document.getElementById('paymentsList');
+    var rect = card.getBoundingClientRect();
+
+    if(navigator.vibrate){ try{ navigator.vibrate(35); }catch(err){} }
+
+    var placeholder = document.createElement('div');
+    placeholder.className = 'payment-placeholder';
+    placeholder.style.height = rect.height + 'px';
+    card.parentNode.insertBefore(placeholder, card);
+
+    card.style.width = rect.width + 'px';
+    card.style.left = rect.left + 'px';
+    card.style.top = rect.top + 'px';
+    document.body.appendChild(card);
+    card.classList.add('dragging');
+    document.body.classList.add('dragging-active');
+
+    dragCtx = {
+      card: card,
+      placeholder: placeholder,
+      list: list,
+      offsetY: e.clientY - rect.top,
+      height: rect.height
+    };
+
+    document.addEventListener('pointermove', onDragMove, {passive:false});
+    document.addEventListener('pointerup', endDrag);
+    document.addEventListener('pointercancel', endDrag);
+  }
+
+  function onDragMove(e){
+    if(!dragCtx) return;
+    e.preventDefault();
+    var y = e.clientY - dragCtx.offsetY;
+    dragCtx.card.style.top = y + 'px';
+
+    var cardCenter = y + dragCtx.height / 2;
+    var siblings = Array.prototype.slice.call(dragCtx.list.children);
+
+    for(var i = 0; i < siblings.length; i++){
+      var child = siblings[i];
+      if(child === dragCtx.placeholder) continue;
+      var cRect = child.getBoundingClientRect();
+      var childCenter = cRect.top + cRect.height / 2;
+      if(cardCenter < childCenter){
+        dragCtx.list.insertBefore(dragCtx.placeholder, child);
+        return;
+      }
+    }
+    dragCtx.list.appendChild(dragCtx.placeholder);
+  }
+
+  function endDrag(){
+    if(!dragCtx) return;
+    document.removeEventListener('pointermove', onDragMove);
+    document.removeEventListener('pointerup', endDrag);
+    document.removeEventListener('pointercancel', endDrag);
+
+    var card = dragCtx.card;
+    var placeholder = dragCtx.placeholder;
+
+    placeholder.parentNode.insertBefore(card, placeholder);
+    placeholder.remove();
+
+    card.classList.remove('dragging');
+    card.style.position = '';
+    card.style.width = '';
+    card.style.left = '';
+    card.style.top = '';
+    document.body.classList.remove('dragging-active');
+
+    dragCtx = null;
+
+    var list = document.getElementById('paymentsList');
+    var newIds = Array.prototype.map.call(list.children, function(c){ return c.dataset.id; });
+    applyNewOrder(newIds);
+  }
+
+  function applyNewOrder(visibleIdsInOrder){
+    var idSet = {};
+    visibleIdsInOrder.forEach(function(id){ idSet[id] = true; });
+    var byId = {};
+    state.payments.forEach(function(p){ byId[p.id] = p; });
+
+    var qIdx = 0;
+    var result = state.payments.map(function(p){
+      if(idSet[p.id]){
+        var next = byId[visibleIdsInOrder[qIdx]];
+        qIdx++;
+        return next;
+      }
+      return p;
+    });
+    state.payments = result;
+    saveState();
+  }
+
+  function togglePaid(id){
+    var p = state.payments.find(function(x){ return x.id === id; });
+    if(!p) return;
+    if(isPaidNow(p)){
+      p.paidPeriod = null;
+      p.paidDate = null;
+      showToast("Отметка снята", iconUndo());
+    } else {
+      p.paidPeriod = currentPeriodKey(p.frequency);
+      p.paidDate = todayISO();
+      if(isDateBasedFreq(p.frequency)){
+        advanceDueDate(p);
+        var d = new Date(p.dueDate+"T00:00:00");
+        showToast("Оплачено! Следующий платёж "+d.getDate()+" "+MONTHS[d.getMonth()], iconCheck());
+      } else {
+        showToast("Платёж отмечен как оплаченный", iconCheck());
+      }
+    }
+    saveState();
+    renderAll();
+  }
+
+  function deletePayment(id){
+    var p = state.payments.find(function(x){ return x.id === id; });
+    if(!p) return;
+    if(!confirm('Удалить платёж «'+p.name+'»?')) return;
+    state.payments = state.payments.filter(function(x){ return x.id !== id; });
+    saveState();
+    renderAll();
+    showToast("Платёж удалён", iconTrash());
+  }
+
+  function renderAll(){
+    computeStats();
+    renderList();
+  }
+
+  /* ---------------- Toast ---------------- */
+  var toastTimer = null;
+  function showToast(text, iconSvg){
+    var t = document.getElementById('toast');
+    t.innerHTML = (iconSvg || iconCheck()) + '<span>'+text+'</span>';
+    t.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.add('hidden'); }, 2200);
+  }
+
+  /* ---------------- Filters & search ---------------- */
+  document.getElementById('filterTabs').addEventListener('click', function(e){
+    var btn = e.target.closest('.filter-tab');
+    if(!btn) return;
+    document.querySelectorAll('.filter-tab').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    currentFilter = btn.getAttribute('data-filter');
+    renderList();
+  });
+  document.getElementById('searchInput').addEventListener('input', function(e){
+    currentSearch = e.target.value.trim();
+    renderList();
+  });
+
+  /* ---------------- Modal / Form ---------------- */
+  var overlay = document.getElementById('modalOverlay');
+
+  function renderCatGrid(){
+    var grid = document.getElementById('catGrid');
+    grid.innerHTML = "";
+    CATEGORIES.filter(function(cat){ return state.visibleCategories.indexOf(cat.id) !== -1; })
+      .forEach(function(cat){
+        var el = document.createElement('div');
+        el.className = 'cat-option' + (cat.id === selectedCategory ? ' active' : '');
+        el.innerHTML = cat.icon() + '<span>'+cat.label+'</span>';
+        el.addEventListener('click', function(){
+          selectedCategory = cat.id;
+          renderCatGrid();
+        });
+        if(cat.id !== "other"){
+          el.classList.add('removable');
+          var remove = document.createElement('div');
+          remove.className = 'cat-remove';
+          remove.innerHTML = svg('<path d="M18 6 6 18M6 6l12 12"/>');
+          remove.addEventListener('click', function(e){
+            e.stopPropagation();
+            state.visibleCategories = state.visibleCategories.filter(function(id){ return id !== cat.id; });
+            if(selectedCategory === cat.id) selectedCategory = "other";
+            saveState();
+            renderCatGrid();
+          });
+          el.appendChild(remove);
+        }
+        grid.appendChild(el);
+      });
+
+    var addBtn = document.createElement('div');
+    addBtn.className = 'cat-option add-new';
+    addBtn.innerHTML = iconPlus() + '<span>Добавить</span>';
+    addBtn.addEventListener('click', openCatPicker);
+    grid.appendChild(addBtn);
+  }
+
+  function openCatPicker(){
+    var pgrid = document.getElementById('catPickerGrid');
+    pgrid.innerHTML = "";
+    CATEGORIES.forEach(function(cat){
+      var el = document.createElement('div');
+      el.className = 'cat-option' + (state.visibleCategories.indexOf(cat.id) !== -1 ? ' active' : '');
+      el.innerHTML = cat.icon() + '<span>'+cat.label+'</span>';
+      el.addEventListener('click', function(){
+        if(state.visibleCategories.indexOf(cat.id) === -1){
+          state.visibleCategories.push(cat.id);
+        }
+        selectedCategory = cat.id;
+        saveState();
+        renderCatGrid();
+        closeCatPicker();
+      });
+      pgrid.appendChild(el);
+    });
+    document.getElementById('catPickerOverlay').classList.remove('hidden');
+  }
+
+  function closeCatPicker(){
+    document.getElementById('catPickerOverlay').classList.add('hidden');
+  }
+
+  document.getElementById('catPickerClose').addEventListener('click', closeCatPicker);
+  document.getElementById('catPickerOverlay').addEventListener('click', function(e){
+    if(e.target === document.getElementById('catPickerOverlay')) closeCatPicker();
+  });
+
+  document.getElementById('freqControl').addEventListener('click', function(e){
+    var opt = e.target.closest('.seg-option');
+    if(!opt) return;
+    selectedFreq = opt.getAttribute('data-freq');
+    document.querySelectorAll('#freqControl .seg-option').forEach(function(o){ o.classList.remove('active'); });
+    opt.classList.add('active');
+  });
+
+  function openAdd(){
+    editingId = null;
+    selectedCategory = "other";
+    selectedFreq = "monthly";
+    document.getElementById('modalTitle').textContent = "Новый платёж";
+    document.getElementById('fieldName').value = "";
+    document.getElementById('fieldAmount').value = "";
+    document.getElementById('fieldDate').value = todayISO();
+    document.querySelectorAll('#freqControl .seg-option').forEach(function(o){
+      o.classList.toggle('active', o.getAttribute('data-freq') === 'monthly');
+    });
+    renderCatGrid();
+    overlay.classList.remove('hidden');
+    setTimeout(function(){ document.getElementById('fieldName').focus(); }, 50);
+  }
+
+  function openEdit(id){
+    var p = state.payments.find(function(x){ return x.id === id; });
+    if(!p) return;
+    editingId = id;
+    selectedCategory = p.category;
+    selectedFreq = p.frequency;
+    document.getElementById('modalTitle').textContent = "Редактировать платёж";
+    document.getElementById('fieldName').value = p.name;
+    document.getElementById('fieldAmount').value = p.amount;
+    document.getElementById('fieldDate').value = p.dueDate;
+    document.querySelectorAll('#freqControl .seg-option').forEach(function(o){
+      o.classList.toggle('active', o.getAttribute('data-freq') === p.frequency);
+    });
+    renderCatGrid();
+    overlay.classList.remove('hidden');
+  }
+
+  function closeModal(){
+    overlay.classList.add('hidden');
+  }
+
+  document.getElementById('addBtnTop').addEventListener('click', openAdd);
+  document.getElementById('fabAdd').addEventListener('click', openAdd);
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('cancelBtn').addEventListener('click', closeModal);
+  overlay.addEventListener('click', function(e){ if(e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !overlay.classList.contains('hidden')) closeModal(); });
+
+  document.getElementById('saveBtn').addEventListener('click', function(){
+    var name = document.getElementById('fieldName').value.trim();
+    var amount = parseFloat(document.getElementById('fieldAmount').value);
+    var date = document.getElementById('fieldDate').value;
+
+    if(!name){ shakeField('fieldName'); return; }
+    if(isNaN(amount) || amount <= 0){ shakeField('fieldAmount'); return; }
+    if(!date){ shakeField('fieldDate'); return; }
+
+    if(editingId){
+      var p = state.payments.find(function(x){ return x.id === editingId; });
+      p.name = name;
+      p.amount = amount;
+      p.dueDate = date;
+      p.category = selectedCategory;
+      p.frequency = selectedFreq;
+      showToast("Изменения сохранены", iconCheck());
+    } else {
+      state.payments.push({
+        id: uid(),
+        name: name,
+        amount: amount,
+        category: selectedCategory,
+        dueDate: date,
+        frequency: selectedFreq,
+        paidPeriod: null,
+        paidDate: null
+      });
+      showToast("Платёж добавлен", iconCheck());
+    }
+    saveState();
+    closeModal();
+    renderAll();
+  });
+
+  function shakeField(id){
+    var el = document.getElementById(id);
+    el.style.borderColor = 'var(--danger)';
+    el.focus();
+    setTimeout(function(){ el.style.borderColor = ''; }, 900);
+  }
+
+  /* ---------------- Init ---------------- */
+  function seedIfEmpty(){
+    if(state.payments.length > 0) return;
+    var now = new Date();
+    function iso(day, monthOffset){
+      var d = new Date(now.getFullYear(), now.getMonth()+(monthOffset||0), day);
+      return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    }
+    state.payments = [
+      { id: uid(), name:"Аренда квартиры", amount: 45000, category:"rent", dueDate: iso(5), frequency:"monthly", paidPeriod:null, paidDate:null },
+      { id: uid(), name:"Интернет", amount: 700, category:"internet", dueDate: iso(10), frequency:"monthly", paidPeriod:null, paidDate:null },
+      { id: uid(), name:"Мобильная связь", amount: 500, category:"phone", dueDate: iso(15), frequency:"monthly", paidPeriod:null, paidDate:null },
+      { id: uid(), name:"Подписка на стриминг", amount: 399, category:"subscription", dueDate: iso(20), frequency:"monthly", paidPeriod:null, paidDate:null },
+      { id: uid(), name:"Страхование авто", amount: 18000, category:"insurance", dueDate: iso(1), frequency:"yearly", paidPeriod:null, paidDate:null }
+    ];
+    saveState();
+  }
+
+  function init(){
+    seedIfEmpty();
+    applyTheme();
+    applyAccent();
+    monthLabel();
+    renderAll();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
